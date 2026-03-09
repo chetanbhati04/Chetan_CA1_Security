@@ -1,0 +1,30 @@
+version: '3.8'
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: ollama-llm
+    ports:
+      - "11434:11434"
+    volumes:
+      - ./models:/root/.ollama
+    networks:
+      - secnet
+
+  remediation-engine:
+    build: ./remediation
+    container_name: remediation-engine
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./logs:/logs
+      - ./config:/config:ro
+    depends_on:
+      - ollama
+    networks:
+      - secnet
+    cap_drop:
+      - ALL
+
+networks:
+  secnet:
+    driver: bridge
